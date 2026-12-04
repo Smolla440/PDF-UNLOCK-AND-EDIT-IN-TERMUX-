@@ -7,3 +7,12 @@ download the .sh  and run in termux
 Android command if you save it in this directory command: bash /sdcard/Download/pdfunlock.sh
 
 
+
+or you can download the html file.
+no termux 
+just run in browser upload your pdf 
+download the pdf and edit .
+
+
+
+note: it don't have ocr so it couldn't be used in photo pdf.
