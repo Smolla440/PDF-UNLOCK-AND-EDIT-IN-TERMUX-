@@ -1,2 +1,9 @@
 # PDF-UNLOCK-AND-EDIT-IN-TERMUX-
 Some pdf signed with Signature and can't be edited in Adobe acrobat or any editing website, this script uses ghostscript to unlock it.
+
+
+download the .sh  and run in termux 
+
+Android command if you save it in this directory command: bash /sdcard/Download/pdfunlock.sh
+
+
