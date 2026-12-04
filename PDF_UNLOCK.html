@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>PDF Unlocker & Cleaner</title>
+  <!-- pdf-lib CDN -->
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #121212;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: #1e1e1e;
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+      width: 360px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+    input[type="file"] {
+      margin: 20px 0;
+      color: #bbb;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 15px;
+      display: none;
+      width: 100%;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    #status {
+      margin: 15px 0;
+      font-size: 14px;
+      color: #00ff88;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h3>PDF Security Purger</h3>
+    <p style="font-size: 13px; color: #888;">Upload PDF to remove digital signature & edit locks</p>
+    
+    <input type="file" id="pdfUpload" accept="application/pdf">
+    <div id="status"></div>
+    <button id="downloadBtn">Download Unlocked PDF</button>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('pdfUpload');
+    const statusDiv = document.getElementById('status');
+    const downloadBtn = document.getElementById('downloadBtn');
+    let unlockedBlobUrl = null;
+
+    fileInput.addEventListener('change', async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      statusDiv.style.color = '#ffaa00';
+      statusDiv.innerText = 'Processing & stripping security dictionaries...';
+      downloadBtn.style.display = 'none';
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+
+        // 1. Load source PDF ignoring native encryption flags
+        const srcDoc = await PDFLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+
+        // 2. Create brand new document
+        const newDoc = await PDFLib.PDFDocument.create();
+
+        // 3. Copy visual pages without copying security/signature structures
+        const pageIndices = srcDoc.getPageIndices();
+        const copiedPages = await newDoc.copyPages(srcDoc, pageIndices);
+        copiedPages.forEach(page => newDoc.addPage(page));
+
+        // 4. Save clean PDF bytes
+        const pdfBytes = await newDoc.save();
+
+        // 5. Create download URL
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        if (unlockedBlobUrl) URL.revokeObjectURL(unlockedBlobUrl);
+        unlockedBlobUrl = URL.createObjectURL(blob);
+
+        statusDiv.style.color = '#00ff88';
+        statusDiv.innerText = 'Complete! Ready to download.';
+        downloadBtn.style.display = 'block';
+
+      } catch (err) {
+        statusDiv.style.color = '#ff4d4d';
+        statusDiv.innerText = 'Error processing PDF: ' + err.message;
+      }
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      if (!unlockedBlobUrl) return;
+      const a = document.createElement('a');
+      a.href = unlockedBlobUrl;
+      a.download = 'unlocked_document.pdf';
+      a.click();
+    });
+  </script>
+
+</body>
+</html>
