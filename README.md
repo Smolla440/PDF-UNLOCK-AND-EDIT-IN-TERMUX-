@@ -4,7 +4,12 @@ Some pdf signed with Signature and can't be edited in Adobe acrobat or any editi
 
 download the .sh  and run in termux 
 
-Android command if you save it in this directory command: bash /sdcard/Download/pdfunlock.sh
+pkg install ghostscript -y
+cp /sdcard/Download/pdfunlock.sh $PREFIX/bin/pdfunlock
+chmod +x $PREFIX/bin/pdfunlock
+
+
+Android command if you save it in default download this directory : bash /sdcard/Download/pdfunlock.sh
 
 
 
